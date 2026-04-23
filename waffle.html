@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dutch & Belgian Food Match 🧇</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #DDE6F5;
+            min-height: 100vh;
+        }
+
+        /* ── Nav ── */
+        nav {
+            background: #1C3A6B;
+            padding: 0.7rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .nav-brand { color: #FFE5A0; font-family: 'Fredoka One', cursive; font-size: 1.2rem; text-decoration: none; }
+        .nav-links { list-style: none; display: flex; gap: 1.25rem; }
+        .nav-links a { color: #A8C4F0; text-decoration: none; font-weight: 700; font-size: 0.88rem; }
+        .nav-links a:hover { color: #fff; }
+
+        /* ── Wrap ── */
+        .wrap {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 1.75rem 1rem 3rem;
+        }
+
+        /* ── Header ── */
+        .page-header { text-align: center; margin-bottom: 1.5rem; }
+        .page-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.4rem;
+            color: #1C3A6B;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+        }
+        .page-sub { color: #4A6FA5; font-size: 0.92rem; margin-top: 0.2rem; }
+
+        /* ── HUD ── */
+        .hud {
+            background: #1C3A6B;
+            border-radius: 60px;
+            padding: 0.6rem 1.5rem;
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        .hud-cell { text-align: center; }
+        .hud-val  { font-family: 'Fredoka One', cursive; font-size: 1.6rem; color: #fff; display: block; line-height: 1; }
+        .hud-lbl  { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.07em; color: rgba(255,255,255,0.5); }
+
+        /* ── Progress ── */
+        .prog-track {
+            background: rgba(28,58,107,0.2);
+            border-radius: 60px;
+            height: 10px;
+            margin-bottom: 1.25rem;
+            overflow: hidden;
+        }
+        .prog-fill {
+            height: 100%;
+            border-radius: 60px;
+            background: linear-gradient(to right, #AE1C28, #E8A020);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* ── Board ── */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 1.25rem;
+        }
+
+        /* ── Card ── */
+        .card-slot {
+            aspect-ratio: 1;
+            perspective: 900px;
+            cursor: pointer;
+        }
+        .card-slot.done { cursor: default; }
+
+        .card-inner {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-inner.is-flipped { transform: rotateY(180deg); }
+        .card-inner.is-matched { transform: rotateY(180deg); }
+        .card-slot:not(.done):hover .card-inner:not(.is-flipped):not(.is-matched) {
+            transform: rotateY(12deg) scale(1.06);
+        }
+        .card-inner.do-shake { animation: cardShake 0.44s ease; }
+        .card-inner.do-pop   { animation: cardPop   0.35s ease; }
+
+        /* ── Faces ── */
+        .face {
+            position: absolute;
+            inset: 0;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        }
+
+        /* Back face — blue with tulip */
+        .face-back {
+            background: linear-gradient(140deg, #1C3A6B 0%, #2E5CAD 100%);
+            border: 3px solid #3A6ABB;
+            font-size: 3.2rem;
+        }
+
+        /* Front face — cream with big emoji */
+        .face-front {
+            transform: rotateY(180deg);
+            background: #FFFBF0;
+            border: 3px solid #E8D8B0;
+            font-size: 4.2rem;
+        }
+
+        /* Matched — green */
+        .card-inner.is-matched .face-front {
+            background: #D4F5E2;
+            border-color: #26A85A;
+        }
+
+        /* ── New Game btn ── */
+        .btn-new {
+            display: block;
+            margin: 0 auto;
+            padding: 0.65rem 2.25rem;
+            background: #1C3A6B;
+            color: #fff;
+            border: none;
+            border-radius: 60px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0D1E3A;
+            transition: transform 0.12s, box-shadow 0.12s;
+        }
+        .btn-new:hover  { transform: translateY(-2px); box-shadow: 0 6px 0 #0D1E3A; }
+        .btn-new:active { transform: translateY(2px);  box-shadow: 0 2px 0 #0D1E3A; }
+
+        /* ── Win overlay ── */
+        .overlay {
+            position: fixed; inset: 0;
+            background: rgba(10,20,50,0.72);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 200;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.35s;
+        }
+        .overlay.show { opacity: 1; pointer-events: all; }
+        .win-box {
+            background: #fff;
+            border-radius: 28px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            max-width: 360px; width: 90%;
+            box-shadow: 0 24px 70px rgba(0,0,0,0.4);
+            transform: scale(0.75);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .overlay.show .win-box { transform: scale(1); }
+        .win-icon  { font-size: 4.5rem; line-height: 1; margin-bottom: 0.3rem; }
+        .win-title { font-family: 'Fredoka One', cursive; font-size: 2rem; color: #1C3A6B; }
+        .win-stars { font-size: 2rem; margin: 0.5rem 0 1rem; min-height: 2.5rem; }
+        .win-stats { display: flex; justify-content: center; gap: 2.5rem; margin-bottom: 1rem; }
+        .win-stat-val { font-family: 'Fredoka One', cursive; font-size: 2.2rem; color: #1C3A6B; display: block; }
+        .win-stat-lbl { font-size: 0.78rem; color: #999; }
+        .win-desc { color: #555; font-size: 0.92rem; margin-bottom: 1.5rem; line-height: 1.5; }
+        .btn-again {
+            padding: 0.7rem 2.25rem;
+            background: #E8A020; color: #fff;
+            border: none; border-radius: 60px;
+            font-family: 'Fredoka One', cursive; font-size: 1.1rem;
+            cursor: pointer; box-shadow: 0 4px 0 #A86C00;
+            transition: transform 0.12s, box-shadow 0.12s;
+        }
+        .btn-again:hover  { transform: translateY(-2px); box-shadow: 0 6px 0 #A86C00; }
+        .btn-again:active { transform: translateY(2px);  box-shadow: 0 2px 0 #A86C00; }
+
+        /* ── Confetti ── */
+        .konfetti {
+            position: fixed; top: -12px; pointer-events: none; z-index: 300;
+            animation: kFall linear forwards;
+        }
+        @keyframes kFall { to { top: 110vh; transform: rotate(600deg) translateX(40px); opacity: 0; } }
+
+        /* ── Card animations ── */
+        @keyframes cardShake {
+            0%,100% { transform: rotateY(180deg) translateX(0); }
+            25%,75%  { transform: rotateY(180deg) translateX(-8px); }
+            50%      { transform: rotateY(180deg) translateX(8px); }
+        }
+        @keyframes cardPop {
+            0%   { transform: rotateY(180deg) scale(1); }
+            55%  { transform: rotateY(180deg) scale(1.16); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 500px) {
+            .board { gap: 9px; }
+            .face-front { font-size: 2.8rem; }
+            .face-back  { font-size: 2.2rem; }
+            .page-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a class="nav-brand" href="index.html">🇳🇱 Ian Clement</a>
+    <ul class="nav-links">
+        <li><a href="index.html">Professional Home</a></li>
+        <li><a href="netherlands.html">Netherlands</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+    <div class="page-header">
+        <h1 class="page-title">🧇 Dutch &amp; Belgian Food Match</h1>
+        <p class="page-sub">Flip cards to find matching pairs of Dutch and Belgian foods!</p>
+    </div>
+
+    <div class="hud">
+        <div class="hud-cell">
+            <span class="hud-val" id="hMoves">0</span>
+            <span class="hud-lbl">Moves</span>
+        </div>
+        <div class="hud-cell">
+            <span class="hud-val" id="hTimer">0:00</span>
+            <span class="hud-lbl">Time</span>
+        </div>
+        <div class="hud-cell">
+            <span class="hud-val" id="hPairs">0 / 8</span>
+            <span class="hud-lbl">Pairs</span>
+        </div>
+    </div>
+
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+
+    <div class="board" id="board"></div>
+
+    <button class="btn-new" onclick="newGame()">🔄 New Game</button>
+</div>
+
+<!-- Win modal -->
+<div class="overlay" id="overlay">
+    <div class="win-box">
+        <div class="win-icon"  id="wIcon">🎉</div>
+        <div class="win-title">All matched!</div>
+        <div class="win-stars" id="wStars">⭐⭐⭐</div>
+        <div class="win-stats">
+            <div>
+                <span class="win-stat-val" id="wMoves">0</span>
+                <span class="win-stat-lbl">Moves</span>
+            </div>
+            <div>
+                <span class="win-stat-val" id="wTime">0:00</span>
+                <span class="win-stat-lbl">Time</span>
+            </div>
+        </div>
+        <p class="win-desc" id="wDesc"></p>
+        <button class="btn-again" onclick="newGame()">🔄 Play Again</button>
+    </div>
+</div>
+
+<script>
+const EMOJIS = ['🧇','🍫','🍺','🧀','🥞','🍩','🐟','🌷'];
+
+let cards   = [];
+let flipped = [];
+let matched = 0;
+let moves   = 0;
+let locked  = false;
+let secs    = 0;
+let clock   = null;
+let started = false;
+
+const shuffle  = a  => [...a].sort(() => Math.random() - 0.5);
+const $        = id => document.getElementById(id);
+const ci       = i  => $('ci' + i);
+const fmtTime  = s  => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+
+function newGame() {
+    clearInterval(clock);
+    flipped = []; matched = 0; moves = 0; locked = false; started = false; secs = 0;
+    $('hMoves').textContent   = '0';
+    $('hTimer').textContent   = '0:00';
+    $('hPairs').textContent   = '0 / 8';
+    $('progFill').style.width = '0%';
+    $('overlay').classList.remove('show');
+
+    cards = shuffle([...EMOJIS, ...EMOJIS])
+        .map((emoji, i) => ({ i, emoji, up: false, done: false }));
+
+    $('board').innerHTML = cards.map(c => `
+        <div class="card-slot" id="cs${c.i}" onclick="flip(${c.i})">
+            <div class="card-inner" id="ci${c.i}">
+                <div class="face face-back">🌷</div>
+                <div class="face face-front">${c.emoji}</div>
+            </div>
+        </div>`
+    ).join('');
+}
+
+function flip(i) {
+    const c = cards[i];
+    if (locked || c.up || c.done || flipped.length === 2) return;
+
+    if (!started) {
+        started = true;
+        clock = setInterval(() => {
+            secs++;
+            $('hTimer').textContent = fmtTime(secs);
+        }, 1000);
+    }
+
+    c.up = true;
+    ci(i).classList.add('is-flipped');
+    flipped.push(i);
+    if (flipped.length === 2) evaluate();
+}
+
+function evaluate() {
+    const [ia, ib] = flipped;
+    moves++;
+    $('hMoves').textContent = moves;
+    locked = true;
+
+    if (cards[ia].emoji === cards[ib].emoji) {
+        setTimeout(() => {
+            [ia, ib].forEach(i => {
+                cards[i].done = true;
+                const el = ci(i);
+                el.classList.replace('is-flipped', 'is-matched');
+                el.classList.add('do-pop');
+                el.addEventListener('animationend', () => el.classList.remove('do-pop'), { once: true });
+                $('cs' + i).classList.add('done');
+            });
+            matched++;
+            $('hPairs').textContent   = `${matched} / 8`;
+            $('progFill').style.width = `${matched / 8 * 100}%`;
+            flipped = [];
+            locked  = false;
+            if (matched === 8) setTimeout(showWin, 500);
+        }, 280);
+    } else {
+        [ia, ib].forEach(i => {
+            const el = ci(i);
+            el.classList.add('do-shake');
+            el.addEventListener('animationend', () => el.classList.remove('do-shake'), { once: true });
+        });
+        setTimeout(() => {
+            [ia, ib].forEach(i => { cards[i].up = false; ci(i).classList.remove('is-flipped'); });
+            flipped = [];
+            locked  = false;
+        }, 950);
+    }
+}
+
+function showWin() {
+    clearInterval(clock);
+    let icon, stars, desc;
+    if      (moves <= 10) { icon='🏆'; stars='⭐⭐⭐'; desc='Perfect memory! The waffles are on you 🧇'; }
+    else if (moves <= 16) { icon='🎉'; stars='⭐⭐';   desc='Nice work! You know your Dutch and Belgian foods.'; }
+    else if (moves <= 22) { icon='😊'; stars='⭐';     desc='Not bad! Try again to beat your score.'; }
+    else                  { icon='🧀'; stars='';        desc='You got there! Visit Belgium for some practice 😄'; }
+
+    $('wIcon').textContent  = icon;
+    $('wStars').textContent = stars;
+    $('wMoves').textContent = moves;
+    $('wTime').textContent  = fmtTime(secs);
+    $('wDesc').textContent  = desc;
+    $('overlay').classList.add('show');
+    confetti();
+}
+
+function confetti() {
+    const palette = ['#AE1C28','#21468B','#E8A020','#26A85A','#fff','#FFD700'];
+    for (let i = 0; i < 75; i++) {
+        const el  = document.createElement('div');
+        const sz  = 5 + Math.random() * 8;
+        const dur = 1.6 + Math.random() * 1.4;
+        el.className = 'konfetti';
+        el.style.cssText = `
+            left:${Math.random()*100}%;
+            width:${sz}px; height:${sz}px;
+            background:${palette[Math.floor(Math.random()*palette.length)]};
+            border-radius:${Math.random()>0.4?'50%':'2px'};
+            animation-delay:${Math.random()*0.9}s;
+            animation-duration:${dur}s;
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), (dur + 1) * 1000);
+    }
+}
+
+newGame();
+</script>
+</body>
+</html>
